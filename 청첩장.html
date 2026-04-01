@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>청첩장 💍</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600&family=Great+Vibes&display=swap');
+
+    :root {
+      --miku: #39C5BB;
+      --miku-dark: #2a9b92;
+      --miku-light: #a8e6e3;
+      --miku-pale: #e8f9f8;
+      --pink: #ff9eb5;
+      --gold: #c9a84c;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #fdfaf6;
+      font-family: 'Noto Serif KR', serif;
+      color: #333;
+      overflow-x: hidden;
+    }
+
+    /* ── 꽃잎 파티클 ── */
+    .petals {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .petal {
+      position: absolute;
+      top: -30px;
+      font-size: 18px;
+      animation: fall linear infinite;
+      opacity: 0.7;
+    }
+    @keyframes fall {
+      0%   { transform: translateY(-30px) rotate(0deg); opacity: 0.8; }
+      100% { transform: translateY(110vh)  rotate(360deg); opacity: 0; }
+    }
+
+    /* ── 래퍼 ── */
+    .card {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      background: #fff;
+      box-shadow: 0 0 40px rgba(57,197,187,0.15);
+    }
+
+    /* ── 히어로 ── */
+    .hero {
+      background: linear-gradient(160deg, #0d1b2a 0%, #1a3a4a 50%, #0f2d32 100%);
+      padding: 60px 20px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 60%, rgba(57,197,187,0.18) 0%, transparent 70%);
+    }
+
+    /* ── 미쿠 SVG 캐릭터 ── */
+    .miku-wrap {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+    .miku-glow {
+      position: absolute;
+      width: 130px; height: 130px;
+      background: radial-gradient(circle, rgba(57,197,187,0.5) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { transform: translate(-50%,-50%) scale(1);   opacity: 0.8; }
+      50%      { transform: translate(-50%,-50%) scale(1.2); opacity: 1;   }
+    }
+
+    /* 미쿠 캐릭터 CSS 일러스트 */
+    .miku-figure {
+      position: relative;
+      width: 110px;
+      height: 160px;
+      margin: 0 auto;
+    }
+    /* 헤어 트윈테일 - 왼쪽 */
+    .hair-left {
+      position: absolute;
+      width: 28px; height: 110px;
+      background: linear-gradient(180deg, #39C5BB 0%, #2a9b92 60%, #1d7a72 100%);
+      top: 28px; left: 18px;
+      border-radius: 4px 0 20px 20px;
+      transform: rotate(16deg);
+      transform-origin: top right;
+    }
+    /* 헤어 트윈테일 - 오른쪽 */
+    .hair-right {
+      position: absolute;
+      width: 28px; height: 110px;
+      background: linear-gradient(180deg, #39C5BB 0%, #2a9b92 60%, #1d7a72 100%);
+      top: 28px; right: 18px;
+      border-radius: 0 4px 20px 20px;
+      transform: rotate(-16deg);
+      transform-origin: top left;
+    }
+    /* 헤어 상단 번 */
+    .hair-top {
+      position: absolute;
+      width: 64px; height: 30px;
+      background: #39C5BB;
+      top: 14px; left: 23px;
+      border-radius: 50% 50% 0 0;
+      z-index: 3;
+    }
+    /* 얼굴 */
+    .face {
+      position: absolute;
+      width: 58px; height: 62px;
+      background: #fde8d8;
+      top: 20px; left: 26px;
+      border-radius: 50%;
+      z-index: 2;
+      border: 2px solid #f5c8a8;
+    }
+    /* 눈 */
+    .eye { position: absolute; width: 10px; height: 10px; background: #2a6bbc; border-radius: 50%; top: 24px; }
+    .eye.l { left: 12px; }
+    .eye.r { right: 12px; }
+    .eye::after {
+      content: '';
+      position: absolute;
+      width: 3px; height: 3px;
+      background: #fff;
+      border-radius: 50%;
+      top: 2px; left: 2px;
+    }
+    /* 볼터치 */
+    .blush { position: absolute; width: 12px; height: 6px; background: rgba(255,150,150,0.5); border-radius: 50%; top: 36px; }
+    .blush.l { left: 7px; }
+    .blush.r { right: 7px; }
+    /* 입 */
+    .mouth {
+      position: absolute;
+      width: 14px; height: 7px;
+      border: 2px solid #e88;
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      top: 42px; left: 22px;
+    }
+    /* 몸 (드레스) */
+    .dress {
+      position: absolute;
+      width: 70px; height: 70px;
+      background: linear-gradient(160deg, #ffffff 0%, #e8f9f8 50%, #c5f0ed 100%);
+      bottom: 0; left: 20px;
+      border-radius: 8px 8px 30px 30px;
+      border: 1px solid var(--miku-light);
+      z-index: 1;
+    }
+    .dress::before {
+      content: '♪';
+      position: absolute;
+      font-size: 14px;
+      color: var(--miku);
+      top: 20px; left: 50%;
+      transform: translateX(-50%);
+    }
+    /* 리본 */
+    .ribbon {
+      position: absolute;
+      width: 20px; height: 14px;
+      background: var(--pink);
+      top: 16px; left: 45px;
+      transform: rotate(90deg);
+      clip-path: polygon(0 0, 50% 50%, 0 100%, 100% 100%, 50% 50%, 100% 0);
+      z-index: 4;
+    }
+
+    /* ── 히어로 텍스트 ── */
+    .hero-tag {
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--miku-light);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .hero-names {
+      font-family: 'Great Vibes', cursive;
+      font-size: 52px;
+      color: #fff;
+      line-height: 1.1;
+      text-shadow: 0 0 20px rgba(57,197,187,0.8);
+    }
+    .hero-names span { color: var(--miku); }
+    .hero-amp {
+      font-size: 32px;
+      color: var(--pink);
+      display: block;
+      margin: 2px 0;
+    }
+    .hero-date {
+      margin-top: 20px;
+      font-size: 13px;
+      letter-spacing: 3px;
+      color: rgba(255,255,255,0.75);
+    }
+
+    /* ── 섹션 공통 ── */
+    section {
+      padding: 50px 28px;
+      text-align: center;
+    }
+    .section-title {
+      font-size: 11px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--miku);
+      margin-bottom: 16px;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+      color: var(--miku-light);
+      font-size: 14px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--miku-light), transparent);
+    }
+
+    /* ── 인사말 ── */
+    .greeting-box {
+      background: var(--miku-pale);
+      border: 1px solid var(--miku-light);
+      border-radius: 16px;
+      padding: 28px 24px;
+      line-height: 2;
+      font-size: 14px;
+      color: #444;
+    }
+    .greeting-box strong { color: var(--miku-dark); }
+
+    /* ── 날짜·장소 ── */
+    .info-block {
+      background: #fff;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .info-card {
+      background: var(--miku-pale);
+      border-radius: 14px;
+      padding: 20px 12px;
+      border: 1px solid var(--miku-light);
+    }
+    .info-icon { font-size: 26px; margin-bottom: 6px; }
+    .info-label { font-size: 10px; letter-spacing: 2px; color: var(--miku); text-transform: uppercase; }
+    .info-value { font-size: 14px; font-weight: 600; color: #333; margin-top: 4px; line-height: 1.5; }
+
+    /* ── 캘린더 카운트다운 ── */
+    .countdown-wrap {
+      background: linear-gradient(135deg, #0d1b2a, #1a3a4a);
+      padding: 50px 28px;
+      text-align: center;
+    }
+    .countdown-wrap .section-title { color: var(--miku-light); }
+    .countdown-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 28px;
+      color: #fff;
+      margin-bottom: 24px;
+    }
+    .countdown-grid {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+    }
+    .count-box {
+      background: rgba(57,197,187,0.15);
+      border: 1px solid rgba(57,197,187,0.4);
+      border-radius: 12px;
+      padding: 16px 18px;
+      min-width: 68px;
+    }
+    .count-num {
+      font-size: 36px;
+      font-weight: 600;
+      color: var(--miku);
+      line-height: 1;
+      font-family: monospace;
+    }
+    .count-label { font-size: 10px; letter-spacing: 2px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+    /* ── 약도 ── */
+    .map-placeholder {
+      background: linear-gradient(135deg, var(--miku-pale), #d4f5f3);
+      border: 1px solid var(--miku-light);
+      border-radius: 16px;
+      height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+      color: var(--miku-dark);
+      font-size: 13px;
+    }
+    .map-placeholder .map-pin { font-size: 36px; animation: bounce 1.5s ease-in-out infinite; }
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+
+    /* ── 마음 전하실 곳 ── */
+    .account-box {
+      background: var(--miku-pale);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 16px;
+      border: 1px solid var(--miku-light);
+    }
+    .account-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--miku-light);
+      font-size: 13px;
+    }
+    .account-row:last-child { border-bottom: none; }
+    .account-name { font-weight: 600; color: #333; }
+    .account-num { color: #666; letter-spacing: 1px; }
+    .copy-btn {
+      background: var(--miku);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-family: inherit;
+    }
+    .copy-btn:hover { background: var(--miku-dark); }
+
+    /* ── RSVP ── */
+    .rsvp-section {
+      background: linear-gradient(135deg, #fff9fb, #fff);
+    }
+    .rsvp-note {
+      font-size: 12px;
+      color: #999;
+      margin-bottom: 20px;
+      line-height: 1.8;
+    }
+    .rsvp-btns { display: flex; gap: 12px; margin-top: 8px; }
+    .btn {
+      flex: 1;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: 'Noto Serif KR', serif;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: var(--miku);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--miku-dark); transform: translateY(-2px); }
+    .btn-secondary {
+      background: var(--miku-pale);
+      color: var(--miku-dark);
+      border: 1px solid var(--miku-light);
+    }
+    .btn-secondary:hover { background: var(--miku-light); transform: translateY(-2px); }
+
+    /* ── 만우절 반전 모달 ── */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-bg.show { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 24px;
+      padding: 36px 28px;
+      max-width: 340px;
+      width: 90%;
+      text-align: center;
+      animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes popIn {
+      0%   { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1);   opacity: 1; }
+    }
+    .modal-emoji { font-size: 64px; margin-bottom: 12px; }
+    .modal-title { font-size: 22px; font-weight: 600; color: #333; margin-bottom: 10px; }
+    .modal-body  { font-size: 14px; color: #666; line-height: 2; margin-bottom: 20px; }
+    .modal-body strong { color: var(--miku); }
+    .modal-close {
+      background: var(--miku);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 32px;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    /* ── 푸터 ── */
+    footer {
+      background: #0d1b2a;
+      color: rgba(255,255,255,0.3);
+      text-align: center;
+      padding: 30px 20px;
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+    footer span { color: var(--miku); }
+
+    /* ── 토스트 ── */
+    .toast {
+      position: fixed;
+      bottom: 80px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 13px;
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 2000;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- 꽃잎 파티클 -->
+<div class="petals" id="petals"></div>
+
+<!-- ══════════════════════════════ 히어로 ══════════════════════════════ -->
+<div class="card">
+  <div class="hero">
+    <p class="hero-tag">Wedding Invitation</p>
+
+    <div class="miku-wrap">
+      <div class="miku-glow"></div>
+      <div class="miku-figure">
+        <div class="hair-left"></div>
+        <div class="hair-right"></div>
+        <div class="hair-top"></div>
+        <div class="face">
+          <div class="eye l"></div>
+          <div class="eye r"></div>
+          <div class="blush l"></div>
+          <div class="blush r"></div>
+          <div class="mouth"></div>
+        </div>
+        <div class="ribbon"></div>
+        <div class="dress"></div>
+      </div>
+    </div>
+
+    <div class="hero-names">
+      <span>Hatsune Miku</span>
+      <em class="hero-amp">&amp;</em>
+      나
+    </div>
+
+    <p class="hero-date">2026 · 04 · 01 · WEDNESDAY</p>
+  </div>
+
+  <!-- ══ 인사말 ══ -->
+  <section>
+    <p class="section-title">Our Story</p>
+    <div class="divider">♪</div>
+    <div class="greeting-box">
+      서로가 서로에게 <strong>단 하나의 노래</strong>가 되어<br/>
+      평생을 함께 걷고자 합니다.<br/><br/>
+      바쁘신 중에도 부디 참석하시어<br/>
+      <strong>저희의 시작을 함께 축복</strong>해 주시면<br/>
+      더없는 기쁨이겠습니다.<br/><br/>
+      <strong>— 신랑 나</strong>&ensp;·&ensp;<strong>신부 하츠네 미쿠</strong>
+    </div>
+  </section>
+
+  <!-- ══ 날짜·장소 ══ -->
+  <section class="info-block" style="background:#fafefe; padding-top:0;">
+    <p class="section-title">Date &amp; Venue</p>
+    <div class="divider">✦</div>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-icon">📅</div>
+        <div class="info-label">Date</div>
+        <div class="info-value">2026년 4월 1일<br/>오후 2시</div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">📍</div>
+        <div class="info-label">Venue</div>
+        <div class="info-value">크립톤 미래미디어<br/>삿포로 홀</div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">🎤</div>
+        <div class="info-label">Dress Code</div>
+        <div class="info-value">청록색 계열<br/>추천드립니다</div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">🚇</div>
+        <div class="info-label">Access</div>
+        <div class="info-value">VOCALOID 2호선<br/>미쿠역 하차</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 카운트다운 ══ -->
+  <div class="countdown-wrap">
+    <p class="section-title">D-Day</p>
+    <p class="countdown-title">결혼식까지</p>
+    <div class="countdown-grid">
+      <div class="count-box">
+        <div class="count-num" id="cd-days">00</div>
+        <div class="count-label">DAYS</div>
+      </div>
+      <div class="count-box">
+        <div class="count-num" id="cd-hrs">00</div>
+        <div class="count-label">HRS</div>
+      </div>
+      <div class="count-box">
+        <div class="count-num" id="cd-min">00</div>
+        <div class="count-label">MIN</div>
+      </div>
+      <div class="count-box">
+        <div class="count-num" id="cd-sec">00</div>
+        <div class="count-label">SEC</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 약도 ══ -->
+  <section>
+    <p class="section-title">Location</p>
+    <div class="divider">♪</div>
+    <div class="map-placeholder">
+      <div class="map-pin">📍</div>
+      <div>크립톤 미래미디어 삿포로 홀</div>
+      <div style="font-size:11px;color:#aaa;">홋카이도 삿포로시 주오구 키타이조 니시 4초메</div>
+    </div>
+  </section>
+
+  <!-- ══ 마음 전하실 곳 ══ -->
+  <section style="padding-top:0;">
+    <p class="section-title">Gift</p>
+    <div class="divider">✦</div>
+    <p style="font-size:13px;color:#666;margin-bottom:4px;">마음 전하실 곳</p>
+    <div class="account-box">
+      <div class="account-row">
+        <span class="account-name">신랑 나</span>
+        <span class="account-num">하나 123-456-789012</span>
+        <button class="copy-btn" onclick="copyAccount('하나 123-456-789012')">복사</button>
+      </div>
+      <div class="account-row">
+        <span class="account-name">신부 하츠네 미쿠</span>
+        <span class="account-num">크립톤 39-0401-2026</span>
+        <button class="copy-btn" onclick="copyAccount('크립톤 39-0401-2026')">복사</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ RSVP ══ -->
+  <section class="rsvp-section">
+    <p class="section-title">RSVP</p>
+    <div class="divider">♪</div>
+    <p class="rsvp-note">
+      참석 여부를 <strong>3월 25일</strong>까지 알려주시면<br/>
+      식사 준비에 큰 도움이 됩니다. 감사합니다.
+    </p>
+    <div class="rsvp-btns">
+      <button class="btn btn-primary"  onclick="rsvp(true)">참석합니다 💍</button>
+      <button class="btn btn-secondary" onclick="rsvp(false)">불참합니다</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>Made with <span>♥</span> &amp; <span>♪</span></p>
+    <p style="margin-top:8px;">© 2026 나 &amp; 하츠네 미쿠</p>
+  </footer>
+</div>
+
+<!-- ══ 만우절 모달 ══ -->
+<div class="modal-bg" id="aprilModal">
+  <div class="modal">
+    <div class="modal-emoji">🎉</div>
+    <div class="modal-title">만우절 입니다!</div>
+    <div class="modal-body">
+      실제로 <strong>하츠네 미쿠</strong>와<br/>
+      결혼하는 건 아닙니다...<br/><br/>
+      하지만 미쿠는 영원히<br/>
+      <strong>39(미쿠)의 마음 속에!</strong><br/><br/>
+      🎵 <em>ありがとう、ミク！</em> 🎵
+    </div>
+    <button class="modal-close" onclick="closeModal()">알겠습니다 😢</button>
+  </div>
+</div>
+
+<!-- 토스트 -->
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ── 꽃잎 생성 ── */
+  const emojis = ['🌸','✿','❀','🌺','💮','🌹','💐'];
+  const container = document.getElementById('petals');
+  for (let i = 0; i < 22; i++) {
+    const el = document.createElement('div');
+    el.className = 'petal';
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.left     = Math.random() * 100 + 'vw';
+    el.style.fontSize = (12 + Math.random() * 14) + 'px';
+    el.style.animationDuration  = (6 + Math.random() * 10) + 's';
+    el.style.animationDelay     = (-Math.random() * 12) + 's';
+    container.appendChild(el);
+  }
+
+  /* ── 카운트다운 ── */
+  const target = new Date('2026-04-01T14:00:00');
+  function tick() {
+    const diff = target - Date.now();
+    if (diff <= 0) {
+      document.getElementById('cd-days').textContent = '00';
+      return;
+    }
+    const d  = Math.floor(diff / 86400000);
+    const h  = Math.floor((diff % 86400000) / 3600000);
+    const m  = Math.floor((diff % 3600000)  / 60000);
+    const s  = Math.floor((diff % 60000)    / 1000);
+    document.getElementById('cd-days').textContent = String(d).padStart(2,'0');
+    document.getElementById('cd-hrs').textContent  = String(h).padStart(2,'0');
+    document.getElementById('cd-min').textContent  = String(m).padStart(2,'0');
+    document.getElementById('cd-sec').textContent  = String(s).padStart(2,'0');
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ── 계좌 복사 ── */
+  function copyAccount(text) {
+    navigator.clipboard.writeText(text).catch(() => {});
+    showToast('계좌번호가 복사되었습니다 📋');
+  }
+
+  /* ── RSVP ── */
+  function rsvp(attend) {
+    if (attend) {
+      showToast('참석해 주셔서 감사합니다! 💍');
+      setTimeout(() => document.getElementById('aprilModal').classList.add('show'), 1400);
+    } else {
+      showToast('아쉽지만 이해합니다 😢');
+    }
+  }
+
+  /* ── 모달 닫기 ── */
+  function closeModal() {
+    document.getElementById('aprilModal').classList.remove('show');
+  }
+
+  /* ── 토스트 ── */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  /* ── 3초 후 자동으로 만우절 모달 ── */
+  setTimeout(() => {
+    document.getElementById('aprilModal').classList.add('show');
+  }, 8000);
+</script>
+</body>
+</html>
